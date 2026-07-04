@@ -9,6 +9,7 @@ on:
 
 env:
   GIT_SSL_NO_VERIFY: "true"
+  NODE_TLS_REJECT_UNAUTHORIZED: "0"
 
 jobs:
   test:
