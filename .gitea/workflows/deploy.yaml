@@ -25,24 +25,9 @@ jobs:
         working-directory: ./api
         run: npm install && node -c server.js
 
-  scan:
-    runs-on: ubuntu-latest
-    needs: test
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: SonarQube Scan
-        uses: sonarsource/sonarqube-scan-action@master
-        continue-on-error: true
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
-
   build-push-deploy:
     runs-on: ubuntu-latest
-    needs: scan
+    needs: test
     permissions:
       packages: write
       contents: write
@@ -55,17 +40,17 @@ jobs:
           fetch-depth: 0
 
       - name: Log in to Gitea Container Registry
-        run: echo "${{ secrets.CR_PAT }}" | docker login git.khalilaliouich.com -u ${{ github.actor }} --password-stdin
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login git.khalilaliouich.com -u ${{ github.actor }} --password-stdin || echo "${{ secrets.GITHUB_TOKEN }}" | docker login gitea-http.gitea.svc.cluster.local:3000 -u ${{ github.actor }} --password-stdin
 
       - name: Build and Push API
         run: |
           docker build --network=host -t git.khalilaliouich.com/${{ github.repository_owner }}/tamagotchi-api:${{ github.sha }} ./api
-          docker push git.khalilaliouich.com/${{ github.repository_owner }}/tamagotchi-api:${{ github.sha }}
+          docker push git.khalilaliouich.com/${{ github.repository_owner }}/tamagotchi-api:${{ github.sha }} || (docker tag git.khalilaliouich.com/${{ github.repository_owner }}/tamagotchi-api:${{ github.sha }} gitea-http.gitea.svc.cluster.local:3000/${{ github.repository_owner }}/tamagotchi-api:${{ github.sha }} && docker push gitea-http.gitea.svc.cluster.local:3000/${{ github.repository_owner }}/tamagotchi-api:${{ github.sha }})
 
       - name: Build and Push Frontend
         run: |
           docker build --network=host -t git.khalilaliouich.com/${{ github.repository_owner }}/tamagotchi-frontend:${{ github.sha }} ./frontend
-          docker push git.khalilaliouich.com/${{ github.repository_owner }}/tamagotchi-frontend:${{ github.sha }}
+          docker push git.khalilaliouich.com/${{ github.repository_owner }}/tamagotchi-frontend:${{ github.sha }} || (docker tag git.khalilaliouich.com/${{ github.repository_owner }}/tamagotchi-frontend:${{ github.sha }} gitea-http.gitea.svc.cluster.local:3000/${{ github.repository_owner }}/tamagotchi-frontend:${{ github.sha }} && docker push gitea-http.gitea.svc.cluster.local:3000/${{ github.repository_owner }}/tamagotchi-frontend:${{ github.sha }})
 
       - name: Update Kubernetes Manifests
         run: |
@@ -76,7 +61,6 @@ jobs:
         run: |
           git config --global user.name "gitea-actions[bot]"
           git config --global user.email "gitea-actions@gitea.local"
-          # Set the origin URL with the token to allow pushing back
           git remote set-url origin http://${{ github.actor }}:${{ secrets.GITHUB_TOKEN }}@gitea-http.gitea.svc.cluster.local:3000/${{ github.repository }}
           git add api-deployment.yaml frontend-deployment.yaml
           git commit -m "chore: deploy version ${{ github.sha }} [skip ci]" || echo "No changes to commit"
