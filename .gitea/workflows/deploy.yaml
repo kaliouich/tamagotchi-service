@@ -46,6 +46,8 @@ jobs:
     permissions:
       packages: write
       contents: read
+    env:
+      DOCKER_HOST: tcp://localhost:2375
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
