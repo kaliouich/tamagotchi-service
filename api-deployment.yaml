@@ -19,7 +19,7 @@ spec:
     spec:
       containers:
         - name: api
-          image: git.khalilaliouich.com/khalil/tamagotchi-api:4cb77a9dedd210d3db153140d4f8cdb57ec7e66e
+          image: git.khalilaliouich.com/khalil/tamagotchi-api:ac4f37c8b50ceb81586bb0e03d3eaaa15b3d9f28
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
