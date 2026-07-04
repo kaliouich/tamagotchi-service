@@ -45,7 +45,7 @@ jobs:
     needs: scan
     permissions:
       packages: write
-      contents: read
+      contents: write
     env:
       DOCKER_HOST: tcp://localhost:2375
     steps:
