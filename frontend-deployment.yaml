@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tamagotchi-frontend
+  namespace: tamagotchi
+  labels:
+    app: tamagotchi-frontend
+    tier: frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: tamagotchi-frontend
+  template:
+    metadata:
+      labels:
+        app: tamagotchi-frontend
+        tier: frontend
+    spec:
+      containers:
+        - name: frontend
+          image: git.khalilaliouich.com/khalil/tamagotchi-frontend:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 80

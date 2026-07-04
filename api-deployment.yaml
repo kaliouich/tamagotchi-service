@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tamagotchi-api
+  namespace: tamagotchi
+  labels:
+    app: tamagotchi-api
+    tier: backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: tamagotchi-api
+  template:
+    metadata:
+      labels:
+        app: tamagotchi-api
+        tier: backend
+    spec:
+      containers:
+        - name: api
+          image: git.khalilaliouich.com/khalil/tamagotchi-api:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+          env:
+            - name: DB_HOST
+              value: postgres
+            - name: DB_PORT
+              value: "5432"
+            - name: DB_NAME
+              value: tamagotchi
+            - name: DB_USER
+              value: tamagotchi
+            - name: DB_PASSWORD
+              value: <YOUR_DB_PASSWORD>
+            - name: DECAY_INTERVAL_MS
+              value: "15000"
