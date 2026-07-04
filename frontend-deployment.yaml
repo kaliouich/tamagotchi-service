@@ -19,7 +19,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: git.khalilaliouich.com/khalil/tamagotchi-frontend:latest
+          image: git.khalilaliouich.com/khalil/tamagotchi-frontend:4cb77a9dedd210d3db153140d4f8cdb57ec7e66e
           imagePullPolicy: Always
           ports:
             - containerPort: 80
