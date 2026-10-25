@@ -36,3 +36,25 @@ spec:
               value: <YOUR_DB_PASSWORD>
             - name: DECAY_INTERVAL_MS
               value: "15000"
+            # Publication des evenements vers Kafka (api/events.js). Mot de
+            # passe et CA copies depuis le ns kafka (scripts/copy-kafka-secrets.sh
+            # du depot showroom).
+            - name: KAFKA_BROKERS
+              value: showroom-kafka-bootstrap.kafka.svc:9093
+            - name: KAFKA_USER
+              value: tamagotchi-producer
+            - name: KAFKA_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: kafka-producer-credentials
+                  key: password
+            - name: KAFKA_CA_FILE
+              value: /etc/kafka/ca.crt
+          volumeMounts:
+            - name: kafka-ca
+              mountPath: /etc/kafka
+              readOnly: true
+      volumes:
+        - name: kafka-ca
+          secret:
+            secretName: kafka-cluster-ca
