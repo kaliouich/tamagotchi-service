@@ -17,6 +17,9 @@ spec:
         app: tamagotchi-frontend
         tier: frontend
     spec:
+      # Le registre de conteneurs est prive depuis la reconstruction de Gitea.
+      imagePullSecrets:
+        - name: gitea-registry
       containers:
         - name: frontend
           image: git.khalilaliouich.com/khalil/tamagotchi-frontend:787a094c59f2330f5af1e420eab6139b8aadb8be
