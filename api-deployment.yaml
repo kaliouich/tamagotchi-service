@@ -22,7 +22,7 @@ spec:
         - name: gitea-registry
       containers:
         - name: api
-          image: git.khalilaliouich.com/khalil/tamagotchi-api:8919ad15abfe5d924599064572f676050ed7011f
+          image: git.khalilaliouich.com/khalil/tamagotchi-api:6649a946cb4af498ec62c43d05687eecb9c31643
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
