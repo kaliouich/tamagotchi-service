@@ -22,7 +22,7 @@ spec:
         - name: gitea-registry
       containers:
         - name: frontend
-          image: git.khalilaliouich.com/khalil/tamagotchi-frontend:6649a946cb4af498ec62c43d05687eecb9c31643
+          image: git.khalilaliouich.com/khalil/tamagotchi-frontend:a77805052e1706a33e2bde75b556f9f214741002
           imagePullPolicy: Always
           ports:
             - containerPort: 80
