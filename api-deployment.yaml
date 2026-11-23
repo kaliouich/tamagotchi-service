@@ -26,6 +26,24 @@ spec:
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
+          # Trois sondes, trois roles. /health ne touche pas la base : une base qui bascule ne
+          # doit pas faire redemarrer l'API. /ready interroge la base : tant qu'elle ne repond
+          # pas, le pod sort du service (le frontend recoit un 503 net au lieu d'une erreur
+          # de requete), puis y revient seul. Le demarrage tolere 90 s d'attente de la base.
+          startupProbe:
+            httpGet: { path: /health, port: 8080 }
+            periodSeconds: 3
+            failureThreshold: 30
+          readinessProbe:
+            httpGet: { path: /ready, port: 8080 }
+            periodSeconds: 3
+            timeoutSeconds: 3
+            failureThreshold: 2
+          livenessProbe:
+            httpGet: { path: /health, port: 8080 }
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
           env:
             - name: DB_HOST
               value: postgres
