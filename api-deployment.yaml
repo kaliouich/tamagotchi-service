@@ -45,18 +45,26 @@ spec:
             timeoutSeconds: 3
             failureThreshold: 3
           env:
+            # Base PostgreSQL geree par CloudNativePG (k8s/cnpg/ du depot showroom). tamagotchi-db-rw
+            # suit toujours le primaire ; les identifiants viennent du Secret genere par l'operateur.
             - name: DB_HOST
-              value: postgres
+              value: tamagotchi-db-rw
             - name: DB_PORT
               value: "5432"
             - name: DB_NAME
-              value: tamagotchi
+              valueFrom:
+                secretKeyRef:
+                  name: tamagotchi-db-app
+                  key: dbname
             - name: DB_USER
-              value: tamagotchi
+              valueFrom:
+                secretKeyRef:
+                  name: tamagotchi-db-app
+                  key: username
             - name: DB_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: tamagotchi-db-credentials
+                  name: tamagotchi-db-app
                   key: password
             - name: DECAY_INTERVAL_MS
               value: "15000"
