@@ -36,7 +36,10 @@ spec:
             - name: DB_USER
               value: tamagotchi
             - name: DB_PASSWORD
-              value: <YOUR_DB_PASSWORD>
+              valueFrom:
+                secretKeyRef:
+                  name: tamagotchi-db-credentials
+                  key: password
             - name: DECAY_INTERVAL_MS
               value: "15000"
             # Publication des evenements vers Kafka (api/events.js). Mot de
