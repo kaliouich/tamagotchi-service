@@ -17,12 +17,10 @@ spec:
         app: tamagotchi-frontend
         tier: frontend
     spec:
-      # Le registre de conteneurs est prive depuis la reconstruction de Gitea.
-      imagePullSecrets:
-        - name: gitea-registry
+      # Images publiques sur GHCR (code public, aucun secret dans les images) : pas d imagePullSecret.
       containers:
         - name: frontend
-          image: git.khalilaliouich.com/khalil/tamagotchi-frontend:a77805052e1706a33e2bde75b556f9f214741002
+          image: ghcr.io/kaliouich/tamagotchi-frontend:a77805052e1706a33e2bde75b556f9f214741002
           imagePullPolicy: Always
           ports:
             - containerPort: 80

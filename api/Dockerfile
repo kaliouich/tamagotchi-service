@@ -1,5 +1,5 @@
 FROM node:24-alpine
-LABEL org.opencontainers.image.source="http://git.khalilaliouich.com/khalil/tamagotchi-service"
+LABEL org.opencontainers.image.source="https://github.com/kaliouich/tamagotchi-service"
 WORKDIR /app
 COPY package.json ./
 RUN npm install --production

@@ -1,0 +1,62 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'api-deployment.yaml'
+      - 'frontend-deployment.yaml'
+
+# Un seul déploiement à la fois : le commit « deploy » ne doit pas se croiser avec un autre.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  REGISTRY: ghcr.io
+  OWNER: kaliouich
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies and check the API
+        working-directory: api
+        run: npm install --ignore-scripts && node -c server.js
+
+  build-push-deploy:
+    runs-on: ubuntu-24.04-arm   # runner ARM64 : les images tournent sur le noeud ARM, sans émulation
+    needs: test
+    permissions:
+      contents: write           # commit du nouveau tag d'image
+      packages: write           # envoi des images sur GHCR
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Log in to GHCR
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ${{ env.REGISTRY }} -u "${{ github.actor }}" --password-stdin
+
+      - name: Build and push the images
+        run: |
+          set -eu
+          for pair in tamagotchi-api:api tamagotchi-frontend:frontend; do
+            image="${REGISTRY}/${OWNER}/${pair%%:*}"
+            docker build -t "${image}:${GITHUB_SHA}" "${pair##*:}"
+            docker push "${image}:${GITHUB_SHA}"
+          done
+
+      - name: Update Kubernetes manifests
+        run: |
+          sed -i "s|image: .*tamagotchi-api:.*|image: ${REGISTRY}/${OWNER}/tamagotchi-api:${GITHUB_SHA}|" api-deployment.yaml
+          sed -i "s|image: .*tamagotchi-frontend:.*|image: ${REGISTRY}/${OWNER}/tamagotchi-frontend:${GITHUB_SHA}|" frontend-deployment.yaml
+
+      - name: Commit and push (ArgoCD picks it up)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add api-deployment.yaml frontend-deployment.yaml
+          git commit -m "chore: deploy version ${GITHUB_SHA} [skip ci]" || echo "No changes to commit"
+          git push origin HEAD:main
